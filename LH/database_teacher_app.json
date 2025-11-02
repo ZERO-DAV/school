@@ -1,0 +1,252 @@
+{
+    "levels": [
+        {
+            "id": "1-pri",
+            "name": "أول ابتدائي"
+        },
+        {
+            "id": "2-pri",
+            "name": "ثاني ابتدائي"
+        },
+        {
+            "id": "3-pri",
+            "name": "ثالث ابتدائي"
+        },
+        {
+            "id": "4-pri",
+            "name": "رابع ابتدائي"
+        },
+        {
+            "id": "5-pri",
+            "name": "خامس ابتدائي"
+        },
+        {
+            "id": "6-pri",
+            "name": "سادس ابتدائي"
+        },
+        {
+            "id": "1-int",
+            "name": "أول متوسط"
+        },
+        {
+            "id": "2-int",
+            "name": "ثاني متوسط"
+        },
+        {
+            "id": "3-int",
+            "name": "ثالث متوسط"
+        },
+        {
+            "id": "1-sec",
+            "name": "أول ثانوي"
+        },
+        {
+            "id": "2-sec",
+            "name": "ثاني ثانوي"
+        },
+        {
+            "id": "3-sec",
+            "name": "ثالث ثانوي"
+        }
+    ],
+    "classes": [],
+    "scheduleData": [
+        {
+            "id": "bladalqadeem-schedule-intermediate",
+            "dayName": "إعدادي",
+            "appliesToDays": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "items": [
+                {
+                    "id": "pre-school-int",
+                    "type": "break",
+                    "name": "جاري فتح الدوام",
+                    "startTime": "00:00",
+                    "endTime": "07:14"
+                },
+                {
+                    "id": "e8a3a3e4-0b8b-4b1f-8c1c-7e6d6d7b8e1a",
+                    "type": "class",
+                    "name": "الأولى",
+                    "startTime": "07:15",
+                    "endTime": "08:00"
+                },
+                {
+                    "id": "f9b4b4f5-1c9c-4c2g-9d2d-8f7e7e8f9g2b",
+                    "type": "class",
+                    "name": "الثانية",
+                    "startTime": "08:00",
+                    "endTime": "08:45"
+                },
+                {
+                    "id": "a0c5c5g6-2dae-4d3h-ae3e-9g8f8f9h0i3c",
+                    "type": "class",
+                    "name": "الثالثة",
+                    "startTime": "08:45",
+                    "endTime": "09:30"
+                },
+                {
+                    "id": "b1d6d6h7-3ebf-4e4i-bf4f-0h9g9g0i1j4d",
+                    "type": "break",
+                    "name": "فسحة الاعدادي",
+                    "startTime": "09:30",
+                    "endTime": "10:00"
+                },
+                {
+                    "id": "c2e7e7i8-4fcg-4f5j-cg5g-1i0h0h1j2k5e",
+                    "type": "class",
+                    "name": "الرابعة",
+                    "startTime": "10:00",
+                    "endTime": "10:45"
+                },
+                {
+                    "id": "d3f8f8j9-5gdh-4g6k-dh6h-2j1i1i2k3l6f",
+                    "type": "class",
+                    "name": "الخامسة",
+                    "startTime": "10:45",
+                    "endTime": "11:30"
+                },
+                {
+                    "id": "e4g9g9k0-6hei-4h7l-ei7i-3k2j2j3l4m7g",
+                    "type": "break",
+                    "name": "الفسحة الثانية",
+                    "startTime": "11:30",
+                    "endTime": "11:45"
+                },
+                {
+                    "id": "f5h0h0l1-7ifj-4i8m-fj8j-4l3k3k4m5n8h",
+                    "type": "class",
+                    "name": "السادسة",
+                    "startTime": "11:45",
+                    "endTime": "12:30"
+                },
+                {
+                    "id": "g6i1i1m2-8jgk-4j9n-gk9k-5m4l4l5n6o9i",
+                    "type": "class",
+                    "name": "السابعة",
+                    "startTime": "12:30",
+                    "endTime": "13:15"
+                },
+                {
+                    "id": "post-school-int",
+                    "type": "break",
+                    "name": "انتهى الدوام",
+                    "startTime": "13:16",
+                    "endTime": "23:59"
+                }
+            ]
+        },
+        {
+            "id": "bladalqadeem-schedule-primary",
+            "dayName": "ابتدائي",
+            "appliesToDays": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "items": [
+                {
+                    "id": "pre-school-pri",
+                    "type": "break",
+                    "name": "جاري فتح الدوام",
+                    "startTime": "00:00",
+                    "endTime": "07:14"
+                },
+                {
+                    "id": "pri-p1",
+                    "type": "class",
+                    "name": "الأولى",
+                    "startTime": "07:15",
+                    "endTime": "08:00"
+                },
+                {
+                    "id": "pri-p2",
+                    "type": "class",
+                    "name": "الثانية",
+                    "startTime": "08:00",
+                    "endTime": "08:45"
+                },
+                {
+                    "id": "pri-b1",
+                    "type": "break",
+                    "name": "فسحة الابتدائي",
+                    "startTime": "08:45",
+                    "endTime": "09:15"
+                },
+                {
+                    "id": "pri-p3",
+                    "type": "class",
+                    "name": "الثالثة",
+                    "startTime": "09:15",
+                    "endTime": "10:00"
+                },
+                {
+                    "id": "pri-p4",
+                    "type": "class",
+                    "name": "الرابعة",
+                    "startTime": "10:00",
+                    "endTime": "10:45"
+                },
+                {
+                    "id": "pri-p5",
+                    "type": "class",
+                    "name": "الخامسة",
+                    "startTime": "10:45",
+                    "endTime": "11:30"
+                },
+                {
+                    "id": "pri-b2",
+                    "type": "break",
+                    "name": "الفسحة الثانية",
+                    "startTime": "11:30",
+                    "endTime": "11:45"
+                },
+                {
+                    "id": "pri-p6",
+                    "type": "class",
+                    "name": "السادسة",
+                    "startTime": "11:45",
+                    "endTime": "12:35"
+                },
+                {
+                    "id": "post-school-pri",
+                    "type": "break",
+                    "name": "انتهى الدوام",
+                    "startTime": "12:36",
+                    "endTime": "23:59"
+                }
+            ]
+        },
+        {
+            "id": "49b9a298-26cd-482a-a261-29ab38940e3f",
+            "dayName": "الجمعة و السبت",
+            "appliesToDays": [
+                5,
+                6
+            ],
+            "items": [
+                {
+                    "id": "07bf528a-3e47-48a7-950d-b338b6d89252",
+                    "type": "break",
+                    "name": "أجازة",
+                    "startTime": "00:00",
+                    "endTime": "12:00"
+                }
+            ]
+        }
+    ],
+    "settings": {
+        "schoolName": "مملكة البحرين",
+        "use12HourFormat": true,
+        "displayMode": "wheel",
+        "defaultTimerMinutes": 10,
+        "defaultTimerSeconds": 0
+    }
+}

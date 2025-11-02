@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإدارة الشاملة</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f7f9fb;
+        }
+        #importJsonInput { display: none; }
+        .list-item.active {
+            background-color: #dbeafe;
+            border-color: #3b82f6;
+            font-weight: bold;
+        }
+        .schedule-item-overlap {
+            border-right: 4px solid #f59e0b;
+            background-color: #fffbeb;
+        }
+        input[type=time],
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+        
+        /* Odoo-style App Card */
+        .app-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .app-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+        }
+        .app-card-icon {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            background-color: #f3f4f6;
+        }
+        .app-card-icon svg {
+            width: 2rem;
+            height: 2rem;
+        }
+        .app-card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            text-align: center;
+        }
+        
+        @keyframes blink {
+            0%, 100% { color: inherit; }
+            50% { color: #ef4444; }
+        }
+        .timer-blinking {
+            animation: blink 1s step-start infinite;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-10 flex justify-between items-center">
+            <h1 class="text-4xl font-bold text-gray-800">الإدارة الشاملة</h1>
+            <a href="index.html" class="bg-gray-600 text-white py-2 px-5 rounded-lg font-bold hover:bg-gray-700 transition">
+                &rarr; العودة إلى عجلة الحظ
+            </a>
+        </header>
+
+        <!-- View Container -->
+        <div>
+            <!-- Dashboard View (Default) -->
+            <div id="dashboardView">
+                <!-- Schedule Tool -->
+                <div id="scheduleTool" class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2">جدول اليوم</h2>
+                    <div class="text-center mb-4">
+                        <div id="currentDateDisplay" class="text-lg font-bold text-gray-800">2025/10/30 | الخميس</div>
+                        <div id="currentTimeDisplay" class="text-4xl font-mono text-blue-600">09:28:45 مساءا</div>
+                    </div>
+                    <div class="text-center p-4 bg-gray-100 rounded-lg">
+                        <div id="currentPeriodDisplay" class="text-xl font-bold text-gray-700">لا يوجد جدول لهذا اليوم</div>
+                        <div id="currentOverlapsDisplay" class="text-sm text-amber-600 font-bold mt-1"></div>
+                    </div>
+                </div>
+
+                <!-- Odoo-style App Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                    <!-- App: Class Management -->
+                    <div onclick="showView('classManagementView')" class="app-card">
+                        <div class="app-card-icon bg-blue-100">
+                            <svg class="text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m-4.682 2.72a.75.75 0 01-.75-.75A.75.75 0 0112 15.75v-2.25A.75.75 0 0112.75 15v2.25a.75.75 0 01-.75.75m0-2.25h.008a.75.75 0 110-1.5h-.008a.75.75 0 010 1.5zmm-4.682-1.5a.75.75 0 100-1.5.75.75 0 000 1.5zmm-4.682 1.5a.75.75 0 100-1.5.75.75 0 000 1.5zmm4.682 0a.75.75 0 100-1.5.75.75 0 000 1.5zmm6.375 0a.75.75 0 100-1.5.75.75 0 000 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM13.5 9a.75.75 0 100-1.5.75.75 0 000 1.5zm-3 0a.75.75 0 100-1.5.75.75 0 000 1.5zm-3 0a.75.75 0 100-1.5.75.75 0 000 1.5zm-3 0a.75.75 0 100-1.5.75.75 0 000 1.5zM6 9a.75.75 0 100-1.5.75.75 0 000 1.5zmm3 0a.75.75 0 100-1.5.75.75 0 000 1.5zmm3 0a.75.75 0 100-1.5.75.75 0 000 1.5zmm3 0a.75.75 0 100-1.5.75.75 0 000 1.5z" /></svg>
+                        </div>
+                        <span class="app-card-title">إدارة الفصول والطلاب</span>
+                    </div>
+                    <!-- (MODIFIED) App: Schedule Management -->
+                    <div onclick="showView('scheduleManagementView')" class="app-card">
+                        <div class="app-card-icon bg-green-100">
+                            <svg class="text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg>
+                        </div>
+                        <span class="app-card-title">إدارة الجداول الدراسية</span>
+                    </div>
+                    <!-- (REMOVED) App: Timer (Now in index.html) -->
+                    <!-- App: General Settings -->
+                    <div onclick="showView('settingsView')" class="app-card">
+                        <div class="app-card-icon bg-purple-100">
+                            <svg class="text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-1.003 1.11-1.226a11.97 11.97 0 013.59 0c.55.223 1.02.684 1.11 1.226.09.541.06 1.11-.08 1.63a11.94 11.94 0 01-1.6 3.03c-.2.25-.4.51-.6.77m-3.8 0c-.2-.26-.4-.52-.6-.77a11.94 11.94 0 01-1.6-3.03c-.14-.52-.17-1.09-.08-1.63.09-.542.56-1.004 1.11-1.226a11.97 11.97 0 013.59 0c.55.223 1.02.684 1.11 1.226M12 12.75a3 3 0 100-6 3 3 0 000 6z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5a8.25 8.25 0 11-16.5 0 8.25 8.25 0 0116.5 0zM12 18.75a.375.375 0 100-.75.375.375 0 000 .75z" /></svg>
+                        </div>
+                        <span class="app-card-title">الإعدادات الشاملة</span>
+                    </div>
+                    <!-- App: Data Management -->
+                    <div onclick="showView('dataView')" class="app-card">
+                        <div class="app-card-icon bg-indigo-100">
+                            <svg class="text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                        </div>
+                        <span class="app-card-title">إدارة البيانات</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- (MODIFIED) Class Management View (Hidden) -->
+            <div id="classManagementView" class="hidden">
+                <button onclick="showView('dashboardView')" class="mb-4 bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600">
+                    &larr; العودة إلى لوحة التحكم
+                </button>
+                <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Column 1: Lists (Classes) -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <!-- Add New Class Card -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4">إضافة فصل جديد</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="levelSelect" class="block font-medium text-gray-700 mb-1">1. اختر المرحلة</label>
+                                    <select id="levelSelect" class="w-full p-2 border border-gray-300 rounded-lg">
+                                        <!-- Options populated by JS -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="classNameInput" class="block font-medium text-gray-700 mb-1">2. اسم الفصل</label>
+                                    <input type="text" id="classNameInput" placeholder="مثال: فرقة 5" class="w-full p-2 border border-gray-300 rounded-lg">
+                                </div>
+                                <button id="addClassBtn" class="w-full bg-green-500 text-white py-2 rounded-lg font-bold hover:bg-green-600">
+                                    + إضافة الفصل
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Class List Card -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4">قائمة الفصول</h2>
+                            <div id="classListContainer" class="space-y-2 max-h-[60vh] overflow-y-auto">
+                                <p class="text-gray-500">لا توجد فصول.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Column 2: Editor Card (Student) -->
+                    <div class="lg:col-span-2 space-y-8">
+                        <!-- Student Editor (Initially hidden) -->
+                        <div id="studentEditorCard" class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-gray-100 hidden">
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">تحرير الطلاب للفصل: <span id="editingClassName" class="text-blue-600"></span></h2>
+                            <p class="text-gray-500 mb-4">أدخل أسماء الطلاب، اسم واحد في كل سطر.</p>
+                            <textarea id="studentListInput" class="w-full p-4 border border-gray-300 rounded-lg h-96 text-lg" placeholder="أدخل أسماء الطلاب..."></textarea>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-gray-500">العدد: <span id="studentCount">0</span></span>
+                            </div>
+                            <div class="flex gap-4 border-t border-gray-200 pt-6 mt-6">
+                                <button onclick="saveStudentsToClass()" class="w-full text-lg bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600">
+                                    💾 حفظ التغييرات
+                                </button>
+                                <button onclick="deleteClass()" class="w-auto text-lg bg-red-500 text-white py-3 px-6 rounded-lg font-bold hover:bg-red-600">
+                                    حذف الفصل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+            
+            <!-- (NEW) Schedule Management View (Hidden) -->
+            <div id="scheduleManagementView" class="hidden">
+                <button onclick="showView('dashboardView')" class="mb-4 bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600">
+                    &larr; العودة إلى لوحة التحكم
+                </button>
+                <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Column 1: Lists (Schedules) -->
+                    <div class="lg:col-span-1 space-y-6">
+                         <!-- Schedule Day Management Card -->
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4">إدارة الجداول الدراسية</h2>
+                            <div id="scheduleDayListContainer" class="space-y-2 max-h-[60vh] overflow-y-auto mb-4">
+                                <p class="text-gray-500">لا توجد جداول.</p>
+                            </div>
+                            <button id="addScheduleDayBtn" class="w-full bg-blue-500 text-white py-2 rounded-lg font-bold hover:bg-blue-600">
+                                + إضافة يوم دراسي جديد
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Column 2: Editor Card (Schedule) -->
+                    <div class="lg:col-span-2 space-y-8">
+                        <!-- Schedule Day Editor (Initially hidden) -->
+                        <div id="scheduleEditorCard" class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-gray-100 hidden">
+                            <h2 class="text-3xl font-bold text-gray-800 mb-4">تحرير اليوم الدراسي</h2>
+                            <div>
+                                <label for="scheduleDayNameInput" class="block font-medium text-gray-700 mb-1">اسم اليوم</label>
+                                <input type="text" id="scheduleDayNameInput" class="w-full p-2 border border-gray-300 rounded-lg mb-4">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-gray-700 mb-2">تطبيق هذا الجدول على أيام:</label>
+                                <div id="appliesToDaysContainer" class="flex flex-wrap gap-x-4 gap-y-2 mb-4">
+                                    <!-- Checkboxes populated by JS -->
+                                </div>
+                            </div>
+                            <div class="flex gap-4 border-b border-gray-200 pb-6 mb-6">
+                                <button onclick="saveScheduleDay()" class="w-full text-lg bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600">
+                                    💾 حفظ اليوم
+                                </button>
+                                <button onclick="deleteScheduleDay()" class="w-auto text-lg bg-red-500 text-white py-3 px-6 rounded-lg font-bold hover:bg-red-600">
+                                    حذف اليوم
+                                </button>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">الحصص والفترات</h3>
+                            <form id="addScheduleItemForm" class="grid grid-cols-1 md:grid-cols-4 gap-3 p-4 bg-gray-50 rounded-lg mb-4 border border-gray-200">
+                                <div>
+                                    <label for="itemTypeSelect" class="block text-sm font-medium text-gray-700">النوع</label>
+                                    <select id="itemTypeSelect" class="w-full p-2 border border-gray-300 rounded-lg">
+                                        <option value="class">حصة</option>
+                                        <option value="break">فسحة</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="itemNameInput" class="block text-sm font-medium text-gray-700">الاسم</label>
+                                    <input type="text" id="itemNameInput" class="w-full p-2 border border-gray-300 rounded-lg" required>
+                                </div>
+                                <div>
+                                    <label for="itemStartTimeInput" class="block text-sm font-medium text-gray-700">وقت البدء</label>
+                                    <input type="time" id="itemStartTimeInput" class="w-full p-2 border border-gray-300 rounded-lg" required>
+                                </div>
+                                <div>
+                                    <label for="itemEndTimeInput" class="block text-sm font-medium text-gray-700">وقت الانتهاء</label>
+                                    <input type="time" id="itemEndTimeInput" class="w-full p-2 border border-gray-300 rounded-lg" required>
+                                </div>
+                                <button type="submit" class="md:col-span-4 w-full bg-blue-500 text-white py-2 rounded-lg font-bold hover:bg-blue-600">
+                                    + إضافة
+                                </button>
+                            </form>
+                            <div id="scheduleItemsListContainer" class="space-y-2 max-h-96 overflow-y-auto">
+                                <p class="text-gray-500">لا توجد حصص أو فترات.</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <!-- (REMOVED) Timer View (Moved to index.html) -->
+            
+            <!-- Settings View (Moved from index.html) (Hidden) -->
+            <div id="settingsView" class="hidden">
+                <button onclick="showView('dashboardView')" class="mb-4 bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600">
+                    &larr; العودة إلى لوحة التحكم
+                </button>
+                <div class="max-w-md mx-auto space-y-6">
+                    <!-- School Settings Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">إعدادات عامة</h2>
+                        <div>
+                            <label for="schoolNameInput" class="block font-medium text-gray-700 mb-1">اسم المدرسة</label>
+                            <input type="text" id="schoolNameInput" placeholder="اكتب اسم المدرسة هنا" class="w-full p-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <button id="saveSchoolNameBtn" class="w-full mt-3 bg-blue-500 text-white py-2 rounded-lg font-bold hover:bg-blue-600">
+                            حفظ اسم المدرسة
+                        </button>
+                    </div>
+
+                    <!-- Time Format Settings -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">إعدادات الوقت</h2>
+                        <div class="flex items-center justify-between">
+                            <label for="timeFormatSelect" class="text-gray-700 font-medium">تنسيق الساعة</label>
+                            <select id="timeFormatSelect" class="text-sm rounded border-gray-300 p-2">
+                                <option value="12">12 ساعة (صباحا/مساءا)</option>
+                                <option value="24">24 ساعة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- (NEW) Wheel Settings Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">إعدادات عجلة الحظ</h2>
+                        <div class="flex items-center justify-between">
+                            <label for="displayModeSelect" class="text-gray-700 font-medium">شكل العرض الافتراضي</label>
+                            <select id="displayModeSelect" class="text-sm rounded border-gray-300 p-2">
+                                <option value="wheel">عجلة دائرية</option>
+                                <option value="rectangle">مستطيل عشوائي</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- (NEW) Timer Default Settings Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">إعدادات المؤقت الافتراضية</h2>
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <label for="defaultTimerMinutesInput" class="block text-sm font-medium text-gray-700">الدقائق</label>
+                                <input type="number" id="defaultTimerMinutesInput" value="10" min="0" max="59" class="w-full p-2 border border-gray-300 rounded-lg text-center">
+                            </div>
+                            <div class="flex-1">
+                                <label for="defaultTimerSecondsInput" class="block text-sm font-medium text-gray-700">الثواني</label>
+                                <input type="number" id="defaultTimerSecondsInput" value="0" min="0" max="59" class="w-full p-2 border border-gray-300 rounded-lg text-center">
+                            </div>
+                        </div>
+                        <button id="saveTimerDefaultsBtn" class="w-full mt-3 bg-blue-500 text-white py-2 rounded-lg font-bold hover:bg-blue-600">
+                            حفظ الوقت الافتراضي
+                        </button>
+                    </div>
+
+                    <!-- Alarm Settings -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">إعدادات المنبه (للمؤقت)</h2>
+                        <div class="space-y-3">
+                            <button onclick="triggerAlarmImport()" class="w-full text-sm bg-gray-200 text-gray-700 py-2 rounded-lg font-medium hover:bg-gray-300">
+                                🎵 استيراد صوت منبه
+                            </button>
+                            <button id="deleteAlarmBtn" onclick="deleteCustomAlarm()" class="hidden w-full text-sm bg-red-100 text-red-700 py-2 rounded-lg font-medium hover:bg-red-200">
+                                🗑️ حذف الصوت المخصص
+                            </button>
+                            <div>
+                                <label for="alarmDurationInput" class="block text-sm font-medium text-gray-700">مدة التشغيل (بالثواني)</label>
+                                <input type="number" id="alarmDurationInput" value="5" min="0" class="w-full p-2 border border-gray-300 rounded-lg text-center">
+                                <p class="text-xs text-gray-500 mt-1">اتركه 0 لتشغيل الصوت كاملاً.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Management View (Hidden) -->
+            <div id="dataView" class="hidden">
+                <button onclick="showView('dashboardView')" class="mb-4 bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600">
+                    &larr; العودة إلى لوحة التحكم
+                </button>
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 space-y-3 max-w-md mx-auto">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">إدارة البيانات</h2>
+                    <input type="file" id="importJsonInput" accept=".json">
+                    <button onclick="triggerJsonImport()" class="w-full text-lg bg-purple-500 text-white py-3 rounded-lg font-bold hover:bg-purple-600">
+                        ⬆️ استيراد بيانات (JSON)
+                    </button>
+                    <button onclick="exportDatabase()" class="w-full text-lg bg-indigo-500 text-white py-3 rounded-lg font-bold hover:bg-indigo-600">
+                        ⬇️ تصدير البيانات (JSON)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Box -->
+    <div id="messageBox" class="fixed top-0 right-0 m-6 p-4 rounded-lg shadow-xl text-white font-bold hidden z-50 transition-opacity duration-300" style="opacity: 0;"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" dir="rtl">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">هل أنت متأكد؟</h3>
+            <p id="confirmModalMessage" class="text-gray-600 mb-6">هل تريد بالتأكيد المتابعة؟</p>
+            <div class="flex gap-4">
+                <button id="confirmModalBtnYes" class="w-full bg-red-600 text-white py-2 rounded-lg font-bold hover:bg-red-700">
+                    نعم، تأكيد
+                </button>
+                <button id="confirmModalBtnNo" class="w-full bg-gray-200 text-gray-800 py-2 rounded-lg font-bold hover:bg-gray-300">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden inputs and audio for alarm -->
+    <input type="file" id="alarmSoundInput" accept="audio/*" class="hidden">
+    <audio id="defaultAlarmSound" src="alarm.mp3" preload="auto"></audio>
+
+
+    <script>
+        // --- Database Structure ---
+        const DB_KEY = 'teacherAppDatabase';
+        const ARABIC_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        
+        // (MODIFIED) Expanded default settings
+        const DEFAULT_SETTINGS = {
+            schoolName: "مملكة البحرين",
+            use12HourFormat: true,
+            displayMode: 'wheel',
+            defaultTimerMinutes: 10,
+            defaultTimerSeconds: 0
+        };
+
+        let database = {
+            levels: [
+                { id: '1-pri', name: 'أول ابتدائي' }, { id: '2-pri', name: 'ثاني ابتدائي' }, { id: '3-pri', name: 'ثالث ابتدائي' },
+                { id: '4-pri', name: 'رابع ابتدائي' }, { id: '5-pri', name: 'خامس ابتدائي' }, { id: '6-pri', name: 'سادس ابتدائي' },
+                { id: '1-int', name: 'أول متوسط' }, { id: '2-int', name: 'ثاني متوسط' }, { id: '3-int', name: 'ثالث متوسط' },
+                { id: '1-sec', name: 'أول ثانوي' }, { id: '2-sec', name: 'ثاني ثانوي' }, { id: '3-sec', name: 'ثالث ثانوي' },
+            ],
+            classes: [],
+            scheduleData: [],
+            settings: { ...DEFAULT_SETTINGS }
+        };
+        let currentlyEditingClassId = null;
+        let currentlyEditingScheduleDayId = null;
+
+        // --- UI Elements ---
+        const levelSelect = document.getElementById('levelSelect');
+        const classNameInput = document.getElementById('classNameInput');
+        const addClassBtn = document.getElementById('addClassBtn');
+        const classListContainer = document.getElementById('classListContainer');
+        const studentEditorCard = document.getElementById('studentEditorCard');
+        const editingClassName = document.getElementById('editingClassName');
+        const studentListInput = document.getElementById('studentListInput');
+        const studentCount = document.getElementById('studentCount');
+        const jsonImportInput = document.getElementById('importJsonInput');
+        const scheduleDayListContainer = document.getElementById('scheduleDayListContainer');
+        const addScheduleDayBtn = document.getElementById('addScheduleDayBtn');
+        const scheduleEditorCard = document.getElementById('scheduleEditorCard');
+        const scheduleDayNameInput = document.getElementById('scheduleDayNameInput');
+        const appliesToDaysContainer = document.getElementById('appliesToDaysContainer');
+        const addScheduleItemForm = document.getElementById('addScheduleItemForm');
+        const scheduleItemsListContainer = document.getElementById('scheduleItemsListContainer');
+        const itemTypeSelect = document.getElementById('itemTypeSelect');
+        const itemNameInput = document.getElementById('itemNameInput');
+        const itemStartTimeInput = document.getElementById('itemStartTimeInput');
+        const itemEndTimeInput = document.getElementById('itemEndTimeInput');
+        const schoolNameInput = document.getElementById('schoolNameInput');
+        const saveSchoolNameBtn = document.getElementById('saveSchoolNameBtn');
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmModalMessage = document.getElementById('confirmModalMessage');
+        const confirmModalBtnYes = document.getElementById('confirmModalBtnYes');
+        const confirmModalBtnNo = document.getElementById('confirmModalBtnNo');
+        let confirmCallback = null;
+
+        // View containers
+        const dashboardView = document.getElementById('dashboardView');
+        const classManagementView = document.getElementById('classManagementView'); // (MODIFIED)
+        const scheduleManagementView = document.getElementById('scheduleManagementView'); // (NEW)
+        const settingsView = document.getElementById('settingsView');
+        const dataView = document.getElementById('dataView');
+        const allViews = [dashboardView, classManagementView, scheduleManagementView, settingsView, dataView]; // (MODIFIED)
+
+        // Schedule Display UI
+        const currentDateDisplay = document.getElementById('currentDateDisplay');
+        const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+        const currentPeriodDisplay = document.getElementById('currentPeriodDisplay');
+        const currentOverlapsDisplay = document.getElementById('currentOverlapsDisplay');
+        let scheduleUpdateInterval;
+
+        // Alarm/Settings UI
+        const ALARM_SOUND_KEY = 'customAlarmSound_base64';
+        const ALARM_DURATION_KEY = 'alarmPlaybackDuration';
+        const deleteAlarmBtn = document.getElementById('deleteAlarmBtn');
+        const defaultAlarmSound = document.getElementById('defaultAlarmSound');
+        const alarmDurationInput = document.getElementById('alarmDurationInput');
+        const timeFormatSelect = document.getElementById('timeFormatSelect');
+        const displayModeSelect = document.getElementById('displayModeSelect'); // (NEW)
+        const defaultTimerMinutesInput = document.getElementById('defaultTimerMinutesInput'); // (NEW)
+        const defaultTimerSecondsInput = document.getElementById('defaultTimerSecondsInput'); // (NEW)
+        const saveTimerDefaultsBtn = document.getElementById('saveTimerDefaultsBtn'); // (NEW)
+        let customAlarmSound = null;
+        let alarmPlaybackDuration = 5;
+
+        // --- Utility Functions ---
+        
+        function showMessage(message, type = 'success') {
+            const box = document.getElementById('messageBox');
+            box.textContent = message;
+            box.className = 'fixed top-0 right-0 m-6 p-4 rounded-lg shadow-xl text-white font-bold z-50 transition-opacity duration-300';
+            if (type === 'success') box.classList.add('bg-green-500');
+            else if (type === 'error') box.classList.add('bg-red-600');
+            else if (type === 'info') box.classList.add('bg-blue-500');
+            box.style.opacity = '1';
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.style.opacity = '0';
+                setTimeout(() => box.classList.add('hidden'), 300);
+            }, 4000);
+        }
+
+        function showConfirm(message, onConfirm) {
+            confirmModalMessage.textContent = message;
+            confirmCallback = onConfirm;
+            confirmModal.classList.remove('hidden');
+        }
+
+        function hideConfirm() {
+            confirmModal.classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        function generateUUID() {
+            if (crypto && crypto.randomUUID) return crypto.randomUUID();
+            return 'id-' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+        }
+        
+        // (MODIFIED) View Navigation
+        function showView(viewId) {
+            allViews.forEach(view => view.classList.add('hidden'));
+            const viewToShow = document.getElementById(viewId);
+            if (viewToShow) {
+                viewToShow.classList.remove('hidden');
+            }
+        }
+
+        // --- Database Functions ---
+
+        function saveDatabase() {
+            try {
+                localStorage.setItem(DB_KEY, JSON.stringify(database));
+                return true;
+            } catch (e) {
+                console.error("Failed to save to localStorage", e);
+                showMessage('فشل حفظ قاعدة البيانات.', 'error');
+                return false;
+            }
+        }
+
+        function loadDatabase() {
+            try {
+                const savedDB = localStorage.getItem(DB_KEY);
+                if (savedDB) {
+                    const parsedDB = JSON.parse(savedDB);
+                    database.classes = parsedDB.classes || [];
+                    database.scheduleData = parsedDB.scheduleData || [];
+                    database.settings = { ...DEFAULT_SETTINGS, ...(parsedDB.settings || {}) };
+                } else {
+                    database.settings = { ...DEFAULT_SETTINGS };
+                }
+            } catch (e) {
+                console.error("Failed to load from localStorage", e);
+                database.settings = { ...DEFAULT_SETTINGS };
+            }
+        }
+        
+        // --- Settings Functions ---
+        
+        function saveSchoolName() {
+            const newName = schoolNameInput.value.trim();
+            if (newName) {
+                database.settings.schoolName = newName;
+                if (saveDatabase()) {
+                    showMessage('تم حفظ اسم المدرسة بنجاح.', 'success');
+                }
+            } else {
+                showMessage('الرجاء إدخال اسم صالح للمدرسة.', 'error');
+            }
+        }
+
+        function handleTimeFormatChange(event) {
+            database.settings.use12HourFormat = event.target.value === '12';
+            if (saveDatabase()) {
+                showMessage('تم حفظ تنسيق الوقت.', 'success');
+                updateScheduleDisplay();
+            }
+        }
+
+        // (NEW) Handle Wheel Display Mode Change
+        function handleDisplayModeChange(event) {
+            database.settings.displayMode = event.target.value;
+            if (saveDatabase()) {
+                showMessage('تم حفظ شكل العرض.', 'success');
+            }
+        }
+
+        // (NEW) Handle Timer Default Settings
+        function saveTimerDefaults() {
+            const mins = parseInt(defaultTimerMinutesInput.value) || 0;
+            const secs = parseInt(defaultTimerSecondsInput.value) || 0;
+            
+            database.settings.defaultTimerMinutes = mins;
+            database.settings.defaultTimerSeconds = secs;
+
+            if (saveDatabase()) {
+                showMessage('تم حفظ الوقت الافتراضي للمؤقت.', 'success');
+            }
+        }
+        
+        // Alarm/Sound Functions
+        function triggerAlarmImport() {
+            document.getElementById('alarmSoundInput').click();
+        }
+
+        function handleAlarmImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const base64Sound = e.target.result;
+                    localStorage.setItem(ALARM_SOUND_KEY, base64Sound);
+                    customAlarmSound = new Audio(base64Sound);
+                    deleteAlarmBtn.classList.remove('hidden');
+                    showMessage('تم استيراد صوت المنبه وحفظه.', 'success');
+                } catch (err) {
+                    showMessage('فشل في قراءة الملف الصوتي.', 'error');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deleteCustomAlarm() {
+            try {
+                localStorage.removeItem(ALARM_SOUND_KEY);
+                customAlarmSound = null;
+                deleteAlarmBtn.classList.add('hidden');
+                showMessage('تم حذف الصوت المخصص.', 'success');
+            } catch (e) {
+                showMessage('فشل حذف الصوت.', 'error');
+            }
+        }
+
+        function handleDurationChange(event) {
+            const duration = parseInt(event.target.value);
+            alarmPlaybackDuration = (isNaN(duration) || duration < 0) ? 0 : duration;
+            event.target.value = alarmPlaybackDuration;
+            localStorage.setItem(ALARM_DURATION_KEY, alarmPlaybackDuration);
+            showMessage(`سيتم تشغيل المنبه لمدة ${alarmPlaybackDuration} ثوان.`, 'info');
+        }
+
+        // --- (REMOVED) Timer Functions (Moved to index.html) ---
+
+        // --- Schedule Display Functions ---
+
+        function formatTimeUnit(unit) {
+            return String(unit).padStart(2, '0');
+        }
+
+        function updateScheduleDisplay() {
+            const now = new Date();
+            const todayIndex = now.getDay();
+            
+            const dateString = `${now.getFullYear()}/${formatTimeUnit(now.getMonth() + 1)}/${formatTimeUnit(now.getDate())}`;
+            const dayString = ARABIC_WEEKDAYS[todayIndex];
+            currentDateDisplay.textContent = `${dateString} | ${dayString}`;
+
+            let hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            let timeString;
+
+            if (database.settings.use12HourFormat) {
+                const ampm = hours >= 12 ? 'مساءا' : 'صباحا';
+                hours = hours % 12;
+                hours = hours ? hours : 12;
+                timeString = `${formatTimeUnit(hours)}:${formatTimeUnit(minutes)}:${formatTimeUnit(seconds)} ${ampm}`;
+            } else {
+                timeString = `${formatTimeUnit(hours)}:${formatTimeUnit(minutes)}:${formatTimeUnit(seconds)}`;
+            }
+            currentTimeDisplay.textContent = timeString;
+
+            const scheduleForToday = database.scheduleData.find(day => day.appliesToDays.includes(todayIndex));
+            if (!scheduleForToday) {
+                currentPeriodDisplay.textContent = 'لا يوجد جدول لهذا اليوم';
+                currentOverlapsDisplay.innerHTML = '';
+                return;
+            }
+            
+            const items = [...scheduleForToday.items].sort((a, b) => a.startTime.localeCompare(b.startTime));
+            if (items.length === 0) {
+                currentPeriodDisplay.textContent = 'جدول فارغ لهذا اليوم';
+                currentOverlapsDisplay.innerHTML = '';
+                return;
+            }
+            
+            const currentTime = `${formatTimeUnit(now.getHours())}:${formatTimeUnit(now.getMinutes())}`;
+            const activeItems = items.filter(item => item.startTime <= currentTime && item.endTime > currentTime);
+            activeItems.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+            if (activeItems.length === 0) {
+                const lastItem = items[items.length - 1]; 
+                if (currentTime >= lastItem.endTime) currentPeriodDisplay.textContent = 'انتهى اليوم الدراسي';
+                else if (currentTime < items[0].startTime) currentPeriodDisplay.textContent = 'اليوم الدراسي لم يبدأ بعد';
+                else currentPeriodDisplay.textContent = 'فترة راحة (خارج الجدول)';
+                currentOverlapsDisplay.innerHTML = '';
+            } else {
+                const primaryItem = activeItems[0];
+                const primaryType = primaryItem.type === 'class' ? 'حصة' : 'فسحة';
+                currentPeriodDisplay.textContent = `[${primaryType}] ${primaryItem.name}`;
+                if (activeItems.length > 1) {
+                    const overlapNames = activeItems.slice(1).map(item => `[${item.type === 'class' ? 'حصة' : 'فسحة'}] ${item.name}`).join('، ');
+                    currentOverlapsDisplay.innerHTML = `<span class="text-amber-600">يوجد تداخل مع: ${overlapNames}</span>`;
+                } else {
+                    currentOverlapsDisplay.innerHTML = '';
+                }
+            }
+        }
+
+        // --- Class Management Functions ---
+
+        function populateLevelSelector() {
+            levelSelect.innerHTML = '';
+            database.levels.forEach(level => {
+                const option = document.createElement('option');
+                option.value = level.id;
+                option.textContent = level.name;
+                levelSelect.appendChild(option);
+            });
+        }
+
+        function renderClassList() {
+            classListContainer.innerHTML = '';
+            if (database.classes.length === 0) {
+                classListContainer.innerHTML = '<p class="text-gray-500">لا توجد فصول.</p>';
+                return;
+            }
+            const levelsMap = new Map(database.levels.map(l => [l.id, l.name]));
+            const grouped = {};
+            database.classes.forEach(cls => {
+                if (!grouped[cls.level]) grouped[cls.level] = [];
+                grouped[cls.level].push(cls);
+            });
+            database.levels.forEach(level => {
+                if (grouped[level.id]) {
+                    const groupHeader = document.createElement('h3');
+                    groupHeader.className = 'text-lg font-bold text-gray-800 mt-4 first:mt-0';
+                    groupHeader.textContent = levelsMap.get(level.id);
+                    classListContainer.appendChild(groupHeader);
+                    grouped[level.id].forEach(cls => {
+                        const item = document.createElement('div');
+                        item.className = 'list-item p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50';
+                        item.textContent = cls.name;
+                        item.dataset.classId = cls.id;
+                        if (cls.id === currentlyEditingClassId) item.classList.add('active');
+                        item.onclick = () => loadClassForEditing(cls.id);
+                        classListContainer.appendChild(item);
+                    });
+                }
+            });
+        }
+
+        function handleAddNewClass() {
+            const selectedLevelId = levelSelect.value;
+            const className = classNameInput.value.trim();
+            if (!className) {
+                showMessage('الرجاء إدخال اسم للفصل.', 'error');
+                return;
+            }
+            const newClass = { id: generateUUID(), level: selectedLevelId, name: className, students: [] };
+            database.classes.push(newClass);
+            if (saveDatabase()) {
+                showMessage(`تم إضافة فصل "${className}" بنجاح.`, 'success');
+                classNameInput.value = '';
+                renderClassList();
+                loadClassForEditing(newClass.id);
+            }
+        }
+
+        function loadClassForEditing(classId) {
+            const cls = database.classes.find(c => c.id === classId);
+            if (!cls) return;
+            currentlyEditingClassId = classId;
+            currentlyEditingScheduleDayId = null;
+            studentEditorCard.classList.remove('hidden');
+            scheduleEditorCard.classList.add('hidden');
+            editingClassName.textContent = `${cls.name} (${database.levels.find(l => l.id === cls.level).name})`;
+            studentListInput.value = cls.students.join('\n');
+            studentCount.textContent = cls.students.length;
+            renderClassList();
+            renderScheduleDayList(); // Deselect active schedule
+        }
+
+        function saveStudentsToClass() {
+            if (!currentlyEditingClassId) return;
+            const cls = database.classes.find(c => c.id === currentlyEditingClassId);
+            if (!cls) return;
+            cls.students = studentListInput.value.split('\n').map(name => name.trim()).filter(name => name.length > 0);
+            studentCount.textContent = cls.students.length;
+            if (saveDatabase()) {
+                showMessage(`تم حفظ ${cls.students.length} طالب.`, 'success');
+            }
+        }
+
+        function deleteClass() {
+            if (!currentlyEditingClassId) return;
+            const cls = database.classes.find(c => c.id === currentlyEditingClassId);
+            if (!cls) return;
+            showConfirm(`هل أنت متأكد أنك تريد حذف الفصل "${cls.name}"؟`, () => {
+                database.classes = database.classes.filter(c => c.id !== currentlyEditingClassId);
+                if (saveDatabase()) {
+                    showMessage(`تم حذف فصل "${cls.name}".`, 'success');
+                    currentlyEditingClassId = null;
+                    studentEditorCard.classList.add('hidden');
+                    renderClassList();
+                }
+            });
+        }
+
+        // --- Schedule Management Functions ---
+
+        function renderScheduleDayList() {
+            scheduleDayListContainer.innerHTML = '';
+            if (database.scheduleData.length === 0) {
+                scheduleDayListContainer.innerHTML = '<p class="text-gray-500">لا توجد جداول.</p>';
+                return;
+            }
+            database.scheduleData.forEach(day => {
+                const item = document.createElement('div');
+                item.className = 'list-item p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50';
+                const appliedDays = day.appliesToDays.map(dayIndex => ARABIC_WEEKDAYS[dayIndex]).join(', ');
+                item.innerHTML = `<span class="font-bold">${day.dayName}</span>
+                                <span class="text-sm text-gray-600 block">(${appliedDays || 'لا ينطبق'})</span>`;
+                item.dataset.scheduleDayId = day.id;
+                if (day.id === currentlyEditingScheduleDayId) item.classList.add('active');
+                item.onclick = () => loadScheduleDayForEditing(day.id);
+                scheduleDayListContainer.appendChild(item);
+            });
+        }
+
+        function handleAddNewScheduleDay() {
+            const newScheduleDay = { id: generateUUID(), dayName: "جدول جديد", appliesToDays: [], items: [] };
+            database.scheduleData.push(newScheduleDay);
+            if (saveDatabase()) {
+                showMessage('تم إضافة يوم دراسي جديد.', 'success');
+                renderScheduleDayList();
+                loadScheduleDayForEditing(newScheduleDay.id);
+            }
+        }
+
+        function loadScheduleDayForEditing(scheduleDayId) {
+            const day = database.scheduleData.find(d => d.id === scheduleDayId);
+            if (!day) return;
+            currentlyEditingScheduleDayId = scheduleDayId;
+            currentlyEditingClassId = null;
+            scheduleEditorCard.classList.remove('hidden');
+            studentEditorCard.classList.add('hidden');
+            scheduleDayNameInput.value = day.dayName;
+            appliesToDaysContainer.innerHTML = '';
+            ARABIC_WEEKDAYS.forEach((dayName, index) => {
+                const isChecked = day.appliesToDays.includes(index);
+                appliesToDaysContainer.innerHTML += `
+                    <div class="flex items-center">
+                        <input id="day-${index}" type="checkbox" value="${index}" ${isChecked ? 'checked' : ''} class="w-4 h-4 text-blue-600">
+                        <label for="day-${index}" class="mr-2 text-sm font-medium">${dayName}</label>
+                    </div>`;
+            });
+            renderScheduleItemsList(scheduleDayId);
+            renderClassList(); // Deselect active class
+            renderScheduleDayList();
+        }
+
+        function saveScheduleDay() {
+            if (!currentlyEditingScheduleDayId) return;
+            const day = database.scheduleData.find(d => d.id === currentlyEditingScheduleDayId);
+            if (!day) return;
+            day.dayName = scheduleDayNameInput.value.trim() || "جدول بدون اسم";
+            day.appliesToDays = [];
+            appliesToDaysContainer.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+                day.appliesToDays.push(parseInt(checkbox.value));
+            });
+            if (saveDatabase()) {
+                showMessage('تم حفظ تغييرات اليوم الدراسي.', 'success');
+                renderScheduleDayList();
+                updateScheduleDisplay();
+            }
+        }
+
+        function deleteScheduleDay() {
+            if (!currentlyEditingScheduleDayId) return;
+            const day = database.scheduleData.find(d => d.id === currentlyEditingScheduleDayId);
+            if (!day) return;
+            showConfirm(`هل أنت متأكد أنك تريد حذف اليوم الدراسي "${day.dayName}"؟`, () => {
+                database.scheduleData = database.scheduleData.filter(d => d.id !== currentlyEditingScheduleDayId);
+                if (saveDatabase()) {
+                    showMessage(`تم حذف "${day.dayName}".`, 'success');
+                    currentlyEditingScheduleDayId = null;
+                    scheduleEditorCard.classList.add('hidden');
+                    renderScheduleDayList();
+                    updateScheduleDisplay();
+                }
+            });
+        }
+
+        function checkOverlaps(items) {
+            const overlaps = new Map();
+            for (const itemA of items) {
+                const currentOverlaps = [];
+                for (const itemB of items) {
+                    if (itemA.id === itemB.id) continue;
+                    if (itemA.startTime < itemB.endTime && itemA.endTime > itemB.startTime && itemA.startTime < itemA.endTime && itemB.startTime < itemB.endTime) {
+                        currentOverlaps.push(itemB);
+                    }
+                }
+                if (currentOverlaps.length > 0) overlaps.set(itemA.id, currentOverlaps);
+            }
+            return overlaps;
+        }
+
+        function renderScheduleItemsList(scheduleDayId) {
+            const day = database.scheduleData.find(d => d.id === scheduleDayId);
+            if (!day || !day.items) {
+                scheduleItemsListContainer.innerHTML = '<p class="text-gray-500">لا توجد حصص.</p>';
+                return;
+            }
+            day.items.sort((a, b) => a.startTime.localeCompare(b.startTime));
+            const overlaps = checkOverlaps(day.items);
+            scheduleItemsListContainer.innerHTML = '';
+            if (day.items.length === 0) {
+                scheduleItemsListContainer.innerHTML = '<p class="text-gray-500">لا توجد حصص.</p>';
+                return;
+            }
+            day.items.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'p-3 border border-gray-200 rounded-lg flex justify-between items-center';
+                const itemType = item.type === 'class' ? 'حصة' : 'فسحة';
+                const itemColor = item.type === 'class' ? 'text-blue-700' : 'text-green-700';
+                let overlapHtml = '';
+                if (overlaps.has(item.id)) {
+                    itemEl.classList.add('schedule-item-overlap');
+                    overlapHtml = `<span class="block text-sm text-amber-600 font-bold">(تداخل)</span>`;
+                }
+                itemEl.innerHTML = `
+                    <div>
+                        <span class="font-bold text-lg ${itemColor}">[${itemType}] ${item.name}</span>
+                        <span class="block text-gray-600 font-mono">${item.startTime} - ${item.endTime}</span>
+                        ${overlapHtml}
+                    </div>
+                    <button class="text-red-500 hover:text-red-700 font-bold" data-item-id="${item.id}">&times; حذف</button>
+                `;
+                itemEl.querySelector('button').onclick = () => handleDeleteScheduleItem(item.id);
+                scheduleItemsListContainer.appendChild(itemEl);
+            });
+        }
+
+        function handleAddNewScheduleItem(event) {
+            event.preventDefault();
+            if (!currentlyEditingScheduleDayId) return;
+            const day = database.scheduleData.find(d => d.id === currentlyEditingScheduleDayId);
+            if (!day) return;
+            const type = itemTypeSelect.value, name = itemNameInput.value.trim(), startTime = itemStartTimeInput.value, endTime = itemEndTimeInput.value;
+            if (!name || !startTime || !endTime) {
+                showMessage('الرجاء ملء جميع الحقول.', 'error'); return;
+            }
+            if (startTime >= endTime) {
+                showMessage('وقت الانتهاء يجب أن يكون بعد وقت البدء.', 'error'); return;
+            }
+            day.items.push({ id: generateUUID(), type, name, startTime, endTime });
+            if (saveDatabase()) {
+                showMessage(`تمت إضافة "${name}".`, 'success');
+                renderScheduleItemsList(day.id);
+                updateScheduleDisplay();
+                itemNameInput.value = ''; itemStartTimeInput.value = ''; itemEndTimeInput.value = '';
+            }
+        }
+
+        function handleDeleteScheduleItem(itemId) {
+            if (!currentlyEditingScheduleDayId) return;
+            const day = database.scheduleData.find(d => d.id === currentlyEditingScheduleDayId);
+            if (!day) return;
+            const item = day.items.find(i => i.id === itemId);
+            if (!item) return;
+            day.items = day.items.filter(i => i.id !== itemId);
+            if (saveDatabase()) {
+                showMessage(`تم حذف "${item.name}".`, 'success');
+                renderScheduleItemsList(day.id);
+                updateScheduleDisplay();
+            }
+        }
+        
+        // --- Data Import/Export ---
+
+        function exportDatabase() {
+            if (database.classes.length === 0 && database.scheduleData.length === 0 && !database.settings.schoolName) {
+                showMessage('لا توجد بيانات لتصديرها.', 'error'); return;
+            }
+            const jsonString = JSON.stringify(database, null, 4);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'database_teacher_app.json';
+            document.body.appendChild(a); a.click();
+            URL.revokeObjectURL(url); document.body.removeChild(a);
+            showMessage('تم بدء تصدير قاعدة البيانات.', 'success');
+        }
+
+        function triggerJsonImport() { jsonImportInput.click(); }
+
+        function handleJsonImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedDB = JSON.parse(e.target.result);
+                    if (importedDB) {
+                        database.levels = importedDB.levels || database.levels;
+                        database.classes = importedDB.classes || [];
+                        database.scheduleData = importedDB.scheduleData || [];
+                        database.settings = { ...DEFAULT_SETTINGS, ...(importedDB.settings || {}) };
+                        
+                        if (saveDatabase()) {
+                            showMessage('تم استيراد قاعدة البيانات بنجاح.', 'success');
+                            // Full refresh
+                            populateLevelSelector(); renderClassList(); renderScheduleDayList();
+                            schoolNameInput.value = database.settings.schoolName;
+                            timeFormatSelect.value = database.settings.use12HourFormat ? '12' : '24';
+                            displayModeSelect.value = database.settings.displayMode;
+                            defaultTimerMinutesInput.value = database.settings.defaultTimerMinutes;
+                            defaultTimerSecondsInput.value = database.settings.defaultTimerSeconds;
+                            studentEditorCard.classList.add('hidden');
+                            scheduleEditorCard.classList.add('hidden');
+                            currentlyEditingClassId = null;
+                            currentlyEditingScheduleDayId = null;
+                            updateScheduleDisplay();
+                        }
+                    } else { showMessage('الملف غير صالح.', 'error'); }
+                } catch (err) { showMessage('فشل قراءة ملف JSON.', 'error'); }
+            };
+            reader.readAsText(file);
+            event.target.value = null;
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            loadDatabase();
+            
+            // Populate class/schedule management
+            populateLevelSelector();
+            renderClassList();
+            renderScheduleDayList();
+            populateWeekdaysCheckboxes();
+            
+            // Populate settings view with loaded data
+            schoolNameInput.value = database.settings.schoolName;
+            timeFormatSelect.value = database.settings.use12HourFormat ? '12' : '24';
+            displayModeSelect.value = database.settings.displayMode;
+            defaultTimerMinutesInput.value = database.settings.defaultTimerMinutes;
+            defaultTimerSecondsInput.value = database.settings.defaultTimerSeconds;
+
+            // Load alarm sound settings
+            try {
+                const savedSound = localStorage.getItem(ALARM_SOUND_KEY);
+                if (savedSound) {
+                    customAlarmSound = new Audio(savedSound);
+                    deleteAlarmBtn.classList.remove('hidden');
+                }
+                const savedDuration = localStorage.getItem(ALARM_DURATION_KEY);
+                alarmPlaybackDuration = savedDuration !== null ? parseInt(savedDuration) : 5;
+                alarmDurationInput.value = alarmPlaybackDuration;
+            } catch (e) { console.error("Failed to load alarm settings", e); }
+
+            // Start schedule clock
+            updateScheduleDisplay();
+            scheduleUpdateInterval = setInterval(updateScheduleDisplay, 1000);
+
+            // Setup Event Listeners
+            addClassBtn.addEventListener('click', handleAddNewClass);
+            addScheduleDayBtn.addEventListener('click', handleAddNewScheduleDay);
+            saveSchoolNameBtn.addEventListener('click', saveSchoolName);
+            addScheduleItemForm.addEventListener('submit', handleAddNewScheduleItem);
+            jsonImportInput.addEventListener('change', handleJsonImport);
+            studentListInput.addEventListener('input', () => {
+                const lines = studentListInput.value.split('\n').filter(name => name.trim().length > 0);
+                studentCount.textContent = lines.length;
+            });
+            confirmModalBtnNo.addEventListener('click', hideConfirm);
+            confirmModalBtnYes.addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                hideConfirm();
+            });
+            
+    // Settings Listeners
+    timeFormatSelect.addEventListener('change', handleTimeFormatChange);
+    displayModeSelect.addEventListener('change', handleDisplayModeChange);
+    saveTimerDefaultsBtn.addEventListener('click', saveTimerDefaults);
+    alarmDurationInput.addEventListener('change', handleDurationChange);
+    document.getElementById('alarmSoundInput').addEventListener('change', handleAlarmImport);
+};
+
+        function populateWeekdaysCheckboxes() {
+             appliesToDaysContainer.innerHTML = '';
+            ARABIC_WEEKDAYS.forEach((dayName, index) => {
+                const checkboxId = `day-${index}`;
+                appliesToDaysContainer.innerHTML += `
+                    <div class="flex items-center">
+                        <input id="${checkboxId}" type="checkbox" value="${index}" class="w-4 h-4 text-blue-600">
+                        <label for="${checkboxId}" class="mr-2 text-sm font-medium">${dayName}</label>
+                    </div>`;
+            });
+        }
+    </script>
+</body>
+</html>
+
